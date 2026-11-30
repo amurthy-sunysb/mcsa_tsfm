@@ -16,6 +16,10 @@ KEY_COLUMNS = ["file_name", "window_num"]
 # Window metadata that can come with a phase's table. Every other column is a feature.
 METADATA_COLUMNS = ["file_name", "window_num", "window_size", "overlap", "signal_type"]
 
+# Labels, not features. They are added after merging (add_labels_LIAS(), add_labels_IEEE()).
+# A phase table that already had one would turn the label into a model input.
+LABEL_COLUMNS = ["class", "file_group"]
+
 
 def rename_and_merge(df_a: pd.DataFrame,
                      df_b: pd.DataFrame,
@@ -46,7 +50,8 @@ def rename_and_merge(df_a: pd.DataFrame,
 
     Raises:
         ValueError: If feature_type is not supported, a table has no 'file_name' or
-            'window_num' column, or the three tables do not have exactly the same windows.
+            'window_num' column, a table already has a label column ('class' or
+            'file_group'), or the three tables do not have exactly the same windows.
     """
     if feature_type not in FEATURE_TYPES:
         raise ValueError(f"feature_type must be one of {FEATURE_TYPES}, not '{feature_type}'.")
@@ -56,6 +61,11 @@ def rename_and_merge(df_a: pd.DataFrame,
         missing = [col for col in KEY_COLUMNS if col not in df.columns]
         if missing:
             raise ValueError(f"The table of phase {phase} has no {missing} column(s).")
+        labels_present = [col for col in LABEL_COLUMNS if col in df.columns]
+        if labels_present:
+            raise ValueError(f"The table of phase {phase} has the label column(s) {labels_present}, "
+                             "which would become features. Add the labels after merging, with "
+                             "add_labels_LIAS() or add_labels_IEEE().")
 
         feature_columns = [col for col in df.columns if col not in METADATA_COLUMNS]
         new_names = {col: f"{feature_type}_{phase}_{col}" for col in feature_columns}

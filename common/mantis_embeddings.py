@@ -7,6 +7,7 @@ same output (embeddings plus the matching metadata), so the rest of the pipeline
 can treat MOMENT and Mantis features the same way.
 
 The windows would usually be produced by the functions in `prepare_LIAS.py` or `prepare_IEEE.py`.
+Run Mantis on the CPU or an NVIDIA GPU, not the Apple GPU (see common/device.py).
 """
 from typing import List, Dict, Any, Tuple
 import numpy as np
@@ -74,13 +75,10 @@ def embeddings_to_dataframe(embeddings: torch.Tensor,
 
 
 def main():
-    if torch.backends.mps.is_available():
-        device = "mps"
-    elif torch.cuda.is_available():
-        device = "cuda"
-    else:
-        device = "cpu"
+    from common.device import get_device
 
+    # Not the Apple GPU: Mantis gives different features there (see get_device())
+    device = get_device(allow_mps=False)
     print("Using device:", device)
 
     # A sample run

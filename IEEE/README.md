@@ -68,3 +68,12 @@ The sample counts are from the figure in `Set up.pdf`. They are true for `struct
 | Struct names | `struct_healthy`, `struct_r1b`, … | `struct_rs_R1`, `struct_r1b_R1`, … The struct inside the file is `rs`, `r1b`, … |
 | `Trigger` | Constant 5 V | Not constant. In `struct_rs_R1.mat`, `torque05`, recording 1 it goes from −0.22 V to 6.24 V. |
 | Recording time | The IEEE DataPort page says 18 s | The current signals have 1,001,000 samples at 50 kHz, which is 20.02 s |
+
+## Problems in the recordings
+
+All 400 recordings have 1,001,000 samples per phase current and no missing values. In almost all of them the motor starts at 2.0 s and has settled by 2.5 s.
+
+| Recording | Problem | What we do |
+|---|---|---|
+| `struct_rs_R1.mat`, `torque05`, repetition 9 | The motor was off: ~2 V on the supply instead of ~127 V, and 8 mA of current (sensor noise) instead of ~1.06 A. | Kept, so the dataset has all 400 recordings. It is labelled healthy (class 1) like the other `rs` recordings, but its windows contain only noise. |
+| `struct_rs_R1.mat`, `torque15`, repetition 10 | The motor starts 0.5 s late, at 2.5 s, and settles by ~3.0 s. | Nothing. The windows start at 3.2 s. |

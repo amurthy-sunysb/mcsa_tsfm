@@ -1,11 +1,9 @@
 """
 Functions for the classification step of the experiments: splitting the windows into
 training and test sets, scaling the features, training the models and evaluating them.
-They work on the merged table made by rename_and_merge(), once add_labels_LIAS() has
-added the 'class' and 'file_group' columns.
-
-The train-test split only works on LIAS for now, because it stratifies on the LIAS
-'file_group' column (condition and speed).
+They work on the merged table made by rename_and_merge(), once add_labels_LIAS() or
+add_labels_IEEE() has added the 'class' and 'file_group' columns, so they work for
+any dataset with those columns.
 """
 
 import numpy as np
@@ -20,22 +18,24 @@ from common.feature_merging import FEATURE_TYPES
 
 
 # ---------------------------------------------------------------------------
-# Train-test split (LIAS only, for now)
+# Train-test split
 # ---------------------------------------------------------------------------
 
-def train_test_split_LIAS(df: pd.DataFrame,
-                          test_size: float = 0.2,
-                          seed: int = 67) -> tuple[pd.DataFrame, pd.DataFrame]:
+def train_test_split_by_file(df: pd.DataFrame,
+                             test_size: float = 0.2,
+                             seed: int = 67) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
-    Splits the labelled LIAS windows into training and test sets, by file.
+    Splits the labelled windows into training and test sets, by file (recording).
 
     The files, not the windows, are split, stratified on 'file_group'. All windows of a
-    file land on the same side, and every condition-and-speed group has the same share of
-    files in both sets. Label the windows with add_labels_LIAS() first.
+    file land on the same side, and every group (LIAS: condition and speed, IEEE:
+    condition and load) has the same share of files in both sets. Label the windows
+    with add_labels_LIAS() or add_labels_IEEE() first.
 
     Args:
         df (pd.DataFrame): One row per window, with at least 'file_name', 'window_num' and
-            'file_group' columns, e.g. the table returned by add_labels_LIAS().
+            'file_group' columns, e.g. the table returned by add_labels_LIAS() or
+            add_labels_IEEE().
         test_size (float): Share of the files that go into the test set.
         seed (int): Seed for the random split. A different seed puts different files in
             the test set, so the experiment can be repeated with several seeds.
@@ -50,7 +50,7 @@ def train_test_split_LIAS(df: pd.DataFrame,
     """
     missing = [col for col in ["file_name", "window_num", "file_group"] if col not in df.columns]
     if missing:
-        hint = " add_labels_LIAS() adds 'file_group'." if "file_group" in missing else ""
+        hint = " add_labels_LIAS() or add_labels_IEEE() adds 'file_group'." if "file_group" in missing else ""
         raise ValueError(f"df has no {missing} column(s).{hint}")
     if df.duplicated(subset=["file_name", "window_num"]).any():
         raise ValueError("Each window (file_name, window_num) must appear only once in df.")
@@ -73,6 +73,10 @@ def train_test_split_LIAS(df: pd.DataFrame,
           f"{len(test_files)} test files ({len(test_df)} windows).")
 
     return train_df, test_df
+
+
+# The old name, kept so the LIAS notebooks that call it keep working.
+train_test_split_LIAS = train_test_split_by_file
 
 
 # ---------------------------------------------------------------------------

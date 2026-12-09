@@ -9,7 +9,7 @@ any dataset with those columns.
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
@@ -197,3 +197,81 @@ def evaluate_model(y_true: pd.Series, y_pred: np.ndarray, title: str):
     print(classification_report(y_true, y_pred))
     print(f"\nConfusion Matrix ({title}):")
     print(confusion_matrix(y_true, y_pred))
+
+
+# ---------------------------------------------------------------------------
+# The six models of one run
+# ---------------------------------------------------------------------------
+
+# The models every notebook runs, in this order: (name, SVM kernel or None for logistic
+# regression, title in the printed report)
+SIX_MODELS = [("RBF SVM", "rbf", "RBF Kernel SVM"),
+              ("Linear SVM", "linear", "Linear Kernel SVM"),
+              ("Logistic regression", None, "Logistic Regression")]
+
+
+def run_six_models(train_df: pd.DataFrame,
+                   test_df: pd.DataFrame,
+                   feature_type: str,
+                   title: str = "",
+                   skip: list[tuple[str, str]] | None = None) -> tuple[pd.DataFrame, dict]:
+    """
+    Trains and tests the six models of one run: RBF SVM, linear SVM and logistic regression,
+    each on the unscaled and on the scaled features. Uses the functions above, with their
+    default settings, and prints the report and confusion matrix of every model.
+
+    The scaled features come from scale_features(), so the scaler is fit on the training set
+    only. The unscaled features are the same '<feature_type>_...' columns, as they are.
+
+    Args:
+        train_df (pd.DataFrame): Training windows, with the features and a 'class' column.
+        test_df (pd.DataFrame): Test windows, same format.
+        feature_type (str): Which features to use: "tsfresh", "moment" or "mantis".
+        title (str): Put in front of each model's title in the printout, e.g. "Window 1024".
+        skip (list[tuple[str, str]] | None): Models not to train, as (model name, "Unscaled" or
+            "Scaled"), e.g. [("Linear SVM", "Unscaled")] when that one would take far too long.
+            Their accuracy is NaN in the summary and they have no predictions.
+
+    Returns:
+        tuple[pd.DataFrame, dict]: The test accuracy of every model (one row per model, columns
+        'Unscaled' and 'Scaled'), and the predictions on the test set, keyed by
+        (model name, "Unscaled" or "Scaled").
+
+    Raises:
+        ValueError: If skip names a model that is not one of the six.
+    """
+    data_names = ["Unscaled", "Scaled"]
+    skip = set(skip or [])
+    unknown = skip - {(name, scaling) for name, _, _ in SIX_MODELS for scaling in data_names}
+    if unknown:
+        raise ValueError(f"Unknown model(s) in skip: {sorted(unknown)}. Use (model name, 'Unscaled' or "
+                         f"'Scaled') with a model name from {[name for name, _, _ in SIX_MODELS]}.")
+
+    X_train_scaled, y_train, X_test_scaled, y_test = scale_features(train_df, test_df, feature_type)
+    X_train = train_df.filter(regex=f"^{feature_type}_")
+    X_test = test_df.filter(regex=f"^{feature_type}_")
+    data = {"Unscaled": (X_train, X_test), "Scaled": (X_train_scaled, X_test_scaled)}
+
+    accuracies = {}
+    predictions = {}
+    for name, kernel, report_title in SIX_MODELS:
+        for scaling, (X_tr, X_te) in data.items():
+            model_title = f"{title + ': ' if title else ''}{report_title} on {scaling} Data"
+            if (name, scaling) in skip:
+                print(f"\nSkipped: {model_title}")
+                accuracies.setdefault(name, {})[scaling] = np.nan
+                continue
+
+            if kernel is None:
+                model = train_log_reg_model(X_tr, y_train)
+            else:
+                model = train_svc_model(X_tr, y_train, kernel=kernel)
+
+            y_pred = model.predict(X_te)
+            evaluate_model(y_test, y_pred, model_title)
+
+            predictions[(name, scaling)] = y_pred
+            accuracies.setdefault(name, {})[scaling] = accuracy_score(y_test, y_pred)
+
+    summary = pd.DataFrame(accuracies).T[data_names]
+    return summary, predictions

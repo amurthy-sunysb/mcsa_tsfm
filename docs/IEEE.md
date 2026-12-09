@@ -13,7 +13,7 @@ Source: [IEEE DataPort](https://ieee-dataport.org/open-access/experimental-datab
 
    This gives all 400 recordings as CSVs (about 11 GB). One of them, `rs_torque05_09`, was recorded with the motor off; it is kept (see [IEEE/README.md](../IEEE/README.md#problems-in-the-recordings)).
 
-   The window size is set for 50 kHz: the three IEEE demo notebooks (TSFresh, Mantis, MOMENT) use windows of 35 × 1024 = 35,840 samples, which cover 0.72 s, the same length of time as a 1024-sample LIAS window. Each window is averaged down to 512 values (70 samples per value), as LIAS windows are averaged from 1024 to 512. `process_single_file()` accepts any window size that is a multiple of 512.
+   The window size is set for 50 kHz: the three IEEE demo notebooks (TSFresh, Mantis, MOMENT) use windows of 35 × 1024 = 35,840 samples, which cover 0.72 s, the same length of time as a 1024-sample LIAS window. For TSFresh and MOMENT each window is averaged down to 512 values (70 samples per value), as LIAS windows are averaged from 1024 to 512; MOMENT cannot take more than 512 values. Mantis gets the full 35,840 samples (`process_single_file(..., downsample=False)`), one recording at a time to keep the memory use low. `process_single_file()` accepts any window size that is a multiple of 512.
 
    Add `--n-samples 100000` for a quick test set (2 s per recording, 4 windows of 35,840 samples; code check only).
 3. Optional: run `notebooks/IEEE_data_preparation.ipynb` to look at the windows.

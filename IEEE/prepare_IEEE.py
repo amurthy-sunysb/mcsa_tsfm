@@ -20,10 +20,11 @@ WINDOW_VALUES = 512
 
 def process_single_file(filename: str, window_size: int, overlap: int,
                         max_windows: int | None = None,
-                        start_sample: int = STEADY_STATE_START) -> tuple[list[dict], list[dict], list[dict]]:
+                        start_sample: int = STEADY_STATE_START,
+                        downsample: bool = True) -> tuple[list[dict], list[dict], list[dict]]:
     """
     Processes a single IEEE CSV file, extracts 'isa', 'isb', and 'isc' signals,
-    creates overlapping windows, and downsamples them.
+    creates overlapping windows, and downsamples them (unless downsample is False).
 
     The windows do not carry their label: add_labels_IEEE() adds it after the phases
     are merged, so rename_and_merge() cannot mistake it for a feature.
@@ -35,11 +36,13 @@ def process_single_file(filename: str, window_size: int, overlap: int,
         overlap (int): The number of samples by which windows overlap.
         max_windows (int | None): Keep only the first this-many windows per signal (None keeps all).
         start_sample (int): Skip samples before this one, i.e. the motor-off and startup part.
+        downsample (bool): Average each window down to 512 values (True), or keep all its
+            window_size samples (False, used for Mantis at full resolution).
 
     Returns:
         tuple[list[dict], list[dict], list[dict]]: Three lists for 'isa', 'isb', and 'isc'.
-        Each list contains dictionaries with 'data' (the window averaged down to 512 values)
-        and 'metadata'.
+        Each list contains dictionaries with 'data' (the window, averaged down to 512 values
+        unless downsample is False) and 'metadata'.
     """
     if window_size % WINDOW_VALUES != 0:
         raise ValueError(f"Invalid window size {window_size}: it must be a multiple of {WINDOW_VALUES}, "
@@ -68,8 +71,7 @@ def process_single_file(filename: str, window_size: int, overlap: int,
         raw_windows = create_overlapping_windows(
             df[signal_type], window_size=window_size, overlap=overlap)
         outputs[signal_type] = [
-            {"data": downsample_data(window, downsample_factor),
-             # {"data": window,
+            {"data": downsample_data(window, downsample_factor) if downsample else window,
              "metadata": {"file_name": filename,
                           "window_num": i,
                           "window_size": window_size,

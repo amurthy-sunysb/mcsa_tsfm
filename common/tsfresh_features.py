@@ -15,7 +15,7 @@ import pandas as pd
 IRRELEVANT_FEATURES = ['value__sum_values', 'value__variance', 'value__length']
 
 
-def extract_tsfresh_features(df_phase: pd.DataFrame, phase_name: str):
+def extract_tsfresh_features(df_phase: pd.DataFrame, phase_name: str, show_progress: bool = True):
     """
     Extracts TSFresh features for every window of one phase.
 
@@ -23,12 +23,15 @@ def extract_tsfresh_features(df_phase: pd.DataFrame, phase_name: str):
         df_phase (pd.DataFrame): One row per window: the metadata columns plus the samples
             in 'sample_0', 'sample_1', ... columns (see windows_to_dataframe()).
         phase_name (str): Name of the phase, only used in the progress messages.
+        show_progress (bool): Print the progress messages and TSFresh's progress bar. Set it to
+            False when calling this once per recording, e.g. for the full IEEE windows.
 
     Returns:
         pd.DataFrame: One row per window: the metadata columns followed by the TSFresh
         features, without the ones listed in IRRELEVANT_FEATURES.
     """
-    print(f"Extracting TSFresh features for {phase_name}...")
+    if show_progress:
+        print(f"Extracting TSFresh features for {phase_name}...")
 
     # Create a unique ID for each window (row)
     df_phase_copy = df_phase.reset_index().rename(columns={'index': 'id'})
@@ -68,7 +71,8 @@ def extract_tsfresh_features(df_phase: pd.DataFrame, phase_name: str):
                                    column_value='value',
                                    default_fc_parameters=combined_fc_parameters,
                                    n_jobs=0, # Set n_jobs to 0 for single process as intended
-                                   show_warnings=False)
+                                   show_warnings=False,
+                                   disable_progressbar=not show_progress)
 
     # Drop the features that add no information (see IRRELEVANT_FEATURES above)
     features_df = features_df.drop(columns=IRRELEVANT_FEATURES, errors='ignore')
@@ -82,5 +86,6 @@ def extract_tsfresh_features(df_phase: pd.DataFrame, phase_name: str):
     final_df = df_phase_copy[metadata_cols + ['id']].merge(features_df, on='id', how='left')
     final_df = final_df.drop(columns=['id']) # Drop the temporary id column
 
-    print(f"Finished feature extraction for {phase_name}. Shape: {final_df.shape}")
+    if show_progress:
+        print(f"Finished feature extraction for {phase_name}. Shape: {final_df.shape}")
     return final_df

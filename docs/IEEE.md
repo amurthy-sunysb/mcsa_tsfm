@@ -13,11 +13,28 @@ Source: [IEEE DataPort](https://ieee-dataport.org/open-access/experimental-datab
 
    This gives all 400 recordings as CSVs (about 11 GB). One of them, `rs_torque05_09`, was recorded with the motor off; it is kept (see [IEEE/README.md](../IEEE/README.md#problems-in-the-recordings)).
 
-   The window size is set for 50 kHz: the three IEEE demo notebooks (TSFresh, Mantis, MOMENT) use windows of 35 × 1024 = 35,840 samples, which cover 0.72 s, the same length of time as a 1024-sample LIAS window. For TSFresh and MOMENT each window is averaged down to 512 values (70 samples per value), as LIAS windows are averaged from 1024 to 512; MOMENT cannot take more than 512 values. Mantis gets the full 35,840 samples (`process_single_file(..., downsample=False)`), one recording at a time to keep the memory use low. `process_single_file()` accepts any window size that is a multiple of 512.
+   The window sizes are set for 50 kHz. An IEEE window cannot match the LIAS windows (512, 1024 and 2048 samples at 1,428.57 Hz) both in length of time and in number of samples, so the three IEEE demo notebooks (TSFresh, Mantis, MOMENT) run two versions, each with three window sizes and 50% overlap (see `IEEE/IEEE_constants.py`):
 
-   Add `--n-samples 100000` for a quick test set (2 s per recording, 4 windows of 35,840 samples; code check only).
+   - **Duration-matched:** 17,920, 35,840 and 71,680 samples (35 × 512, 35 × 1024 and 35 × 2048), which cover 0.36, 0.72 and 1.43 s like the LIAS windows: 92, 45 and 22 windows per recording. MOMENT gets each window averaged down to 512 values, because it cannot take more than 512. TSFresh and Mantis get all the samples (`process_single_file(..., downsample=False)`), one recording at a time to keep the memory use low.
+   - **Size-matched:** 512, 1024 and 2048 samples like the LIAS windows (10, 20 and 41 ms), averaged down to 512 values as on LIAS. A recording has 3,284, 1,641 and 820 of them, too many to embed and train on, so only the first 92, 45 and 22 are kept (`SIZE_MATCHED_MAX_WINDOWS`), as many as in the duration-matched version.
+
+   `process_single_file()` accepts any window size that is a multiple of 512.
+
+   Add `--n-samples 100000` for a quick test set (2 s per recording; code check only). The demo notebooks check that every recording has 92, 45 or 22 windows, which only holds for the full recordings, so on the quick test set they stop at that check.
 3. Optional: run `notebooks/IEEE_data_preparation.ipynb` to look at the windows.
-4. Run the demo notebooks: `notebooks/ieee_demo_TSFRESH.ipynb`, `ieee_demo_MANTIS.ipynb` and `ieee_demo_MOMENT.ipynb`. They follow the same steps as the LIAS demo notebooks: windows, features per phase, `rename_and_merge()`, `add_labels_IEEE()`, a split by recording stratified on condition and load, scaling, and six models with a summary table.
+4. Run the demo notebooks: `notebooks/ieee_demo_TSFRESH.ipynb`, `ieee_demo_MANTIS.ipynb` and `ieee_demo_MOMENT.ipynb`. They follow the same steps as the LIAS demo notebooks: windows, features per phase, `rename_and_merge()`, `add_labels_IEEE()`, a split by recording stratified on condition and load, scaling, and six models, with one summary table for all six runs.
+
+   The merged features of each run are saved to `data/features/IEEE_duration_matched/` and `data/features/IEEE_size_matched/` (e.g. `mantis_w35840.csv`, about 5.7 GB for all 18 runs) and loaded from there the next time, so they are only made once. Set `RECOMPUTE = True` in a notebook's settings to make them again (see [Saved features](../README.md#saved-features)).
+
+   The first run takes long. On an Apple M4 (16 GB), with the three notebooks running at the same time:
+
+   | Notebook | Making the features | Training and testing the models |
+   |---|---|---|
+   | TSFresh | 6.5 h | 3.2 h |
+   | MOMENT | 5.6 h | 2.8 h |
+   | Mantis | 2.3 h | 0.9 h |
+
+   The full-resolution TSFresh and Mantis runs and the MOMENT runs with the most windows (17,920 and 512 samples) take the longest. Loading the saved features instead takes seconds, so after the first run only the models take time. The linear SVM on unscaled TSFresh features is skipped for the duration-matched runs, because at full resolution it does not finish (see the notebook).
 
 Don't commit `data/`.
 
@@ -32,6 +49,7 @@ Don't commit `data/`.
 | `common/tsfresh_features.py` | TSFresh features (shared with LIAS) |
 | `common/moment_embeddings.py`, `common/mantis_embeddings.py` | MOMENT and Mantis embeddings (shared with LIAS) |
 | `common/feature_merging.py`, `common/classification.py` | Merging the phases, the split, scaling, models (shared with LIAS) |
+| `common/feature_files.py` | Saves the merged features of a run to `data/features/` and loads them back exactly (shared with LIAS) |
 | `common/device.py` | Picks the GPU or CPU. Mantis runs on the CPU on a Mac, because it gives different features on the Apple GPU |
 | `notebooks/IEEE_data_preparation.ipynb` | Builds windows and DataFrames |
 | `notebooks/ieee_demo_TSFRESH.ipynb`, `ieee_demo_MANTIS.ipynb`, `ieee_demo_MOMENT.ipynb` | TSFresh, Mantis and MOMENT experiments on IEEE |

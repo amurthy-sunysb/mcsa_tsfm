@@ -22,4 +22,11 @@ If you set up the environment before the pandas change below, run `uv sync` agai
 
 ## Datasets
 
+- LIAS: the demo notebooks (`notebooks/lias_demo_*.ipynb`) use windows of 512, 1024 and 2048 samples (0.36, 0.72 and 1.43 s), with 50% overlap, each averaged down to 512 values.
 - IEEE broken rotor bar: see [docs/IEEE.md](docs/IEEE.md).
+
+## Saved features
+
+Making the features takes a long time (hours for IEEE), so the demo notebooks save the merged features of every run, the table `rename_and_merge()` returns, as `data/features/<folder>/<feature type>_w<window size>.csv`, e.g. `data/features/LIAS/moment_w1024.csv`. The next time, they load these files instead of making the features again, and only train and test the models. Set `RECOMPUTE = True` at the top of a notebook to make its features again.
+
+The files are read back exactly as they were saved (`common/feature_files.py`). `data/` is not committed, so the first run on each computer makes them.

@@ -23,5 +23,6 @@ DURATION_MATCHED_WINDOWS = (17_920, 35_840, 71_680)
 SIZE_MATCHED_WINDOWS = (512, 1024, 2048)
 # From STEADY_STATE_START to the end (841,000 samples), a recording has 92, 45 and 22 duration-matched
 # windows, but 3,284, 1,641 and 820 size-matched ones, too many to embed and train on. The size-matched
-# runs keep the first 92, 45 and 22 windows, so both versions have the same number of windows.
-SIZE_MATCHED_MAX_WINDOWS = {512: 92, 1024: 45, 2048: 22}
+# runs keep the first 92 windows for every size (as many as the 17,920-sample windows give), so they all
+# train on the same number of windows. They cover the first 0.48, 0.95 and 1.9 s of each recording.
+SIZE_MATCHED_MAX_WINDOWS = {512: 92, 1024: 92, 2048: 92}

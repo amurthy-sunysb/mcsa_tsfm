@@ -25,7 +25,7 @@ from common.feature_files import feature_file_path, load_features
 from common.classification import (train_test_split_by_file, scale_features,
                                    train_svc_model, train_log_reg_model)
 
-SEEDS = (67, 42, 7)   # 67 is the seed of the demo notebooks
+SEEDS = (67, 42, 7)
 TEST_SIZE = 0.2
 
 # Per dataset: the runs, as (data/features/ folder, window size), and the labelling function
@@ -67,7 +67,7 @@ def fit_quietly(model: str, X_train, y_train):
 
 def run_seeds(dataset: str, feature_type: str, seeds=SEEDS, skip=()) -> pd.DataFrame:
     """
-    Trains and tests every model, for every run and seed, that is not in the results file yet.
+    Trains and tests every model, for every run and seed.
 
     Args:
         dataset (str): "IEEE" or "LIAS".
@@ -95,11 +95,14 @@ def run_seeds(dataset: str, feature_type: str, seeds=SEEDS, skip=()) -> pd.DataF
             continue
 
         print(f"\n===== {feature_type} {folder} {window_size:,} =====")
-        df = add_labels(load_features(feature_file_path(folder, feature_type, window_size), feature_type))
+        df = add_labels(load_features(feature_file_path(
+            folder, feature_type, window_size), feature_type))
 
         for seed in dict.fromkeys(s for s, _, _ in todo):
-            train_df, test_df = train_test_split_by_file(df, test_size=TEST_SIZE, seed=seed)
-            X_train_scaled, y_train, X_test_scaled, y_test = scale_features(train_df, test_df, feature_type)
+            train_df, test_df = train_test_split_by_file(
+                df, test_size=TEST_SIZE, seed=seed)
+            X_train_scaled, y_train, X_test_scaled, y_test = scale_features(
+                train_df, test_df, feature_type)
             data = {"Unscaled": (train_df.filter(regex=f"^{feature_type}_"),
                                  test_df.filter(regex=f"^{feature_type}_")),
                     "Scaled": (X_train_scaled, X_test_scaled)}
@@ -115,7 +118,8 @@ def run_seeds(dataset: str, feature_type: str, seeds=SEEDS, skip=()) -> pd.DataF
                       f"{'' if converged else '  (stopped at max_iter, not converged)'}")
 
                 os.makedirs(os.path.dirname(path), exist_ok=True)
-                pd.DataFrame([row]).to_csv(path, mode="a", header=not os.path.exists(path), index=False)
+                pd.DataFrame([row]).to_csv(path, mode="a",
+                                           header=not os.path.exists(path), index=False)
 
     return pd.read_csv(path)
 

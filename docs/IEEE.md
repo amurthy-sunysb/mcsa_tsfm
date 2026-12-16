@@ -20,11 +20,11 @@ Source: [IEEE DataPort](https://ieee-dataport.org/open-access/experimental-datab
 
    `process_single_file()` accepts any window size that is a multiple of 512.
 
-   Add `--n-samples 100000` for a quick test set (2 s per recording; code check only). The demo notebooks check that every recording has 92, 45 or 22 windows, which only holds for the full recordings, so on the quick test set they stop at that check.
+   Add `--n-samples 100000` for a quick test set (2 s per recording; code check only). The demo notebooks check that every recording has 92, 45 or 22 windows, which only holds for the full recordings, so on the quick test set they stop at that check. They save the features before that check, so delete `data/features/IEEE_duration_matched/` and `data/features/IEEE_size_matched/` before the full run (or set `RECOMPUTE = True`). Otherwise the full run loads the quick-test features and stops at the same check.
 3. Optional: run `notebooks/IEEE_data_preparation.ipynb` to look at the windows.
 4. Run the demo notebooks: `notebooks/ieee_demo_TSFRESH.ipynb`, `ieee_demo_MANTIS.ipynb` and `ieee_demo_MOMENT.ipynb`. They follow the same steps as the LIAS demo notebooks: windows, features per phase, `rename_and_merge()`, `add_labels_IEEE()`, a split by recording stratified on condition and load, scaling, and six models, with one summary table for all six runs.
 
-   The merged features of each run are saved to `data/features/IEEE_duration_matched/` and `data/features/IEEE_size_matched/` (e.g. `mantis_w35840.csv`, about 7.8 GB for all 18 runs) and loaded from there the next time, so they are only made once. Set `RECOMPUTE = True` in a notebook's settings to make them again (see [Saved features](../README.md#saved-features)).
+   The merged features of each run are saved to `data/features/IEEE_duration_matched/` and `data/features/IEEE_size_matched/` (e.g. `mantis_w35840.csv`, about 8.3 GB for all 18 runs) and loaded from there the next time, so they are only made once. Set `RECOMPUTE = True` in a notebook's settings to make them again (see [Saved features](../README.md#saved-features)).
 
    The first run takes long. On an Apple M4 (16 GB), with the three notebooks running at the same time, it takes about:
 
@@ -43,7 +43,7 @@ Don't commit `data/`.
 | File | Purpose |
 |---|---|
 | `IEEE/convert_IEEE_mat.py` | `.mat` → CSV + `labels.csv` |
-| `IEEE/IEEE_constants.py` | Paths and column numbers |
+| `IEEE/IEEE_constants.py` | Paths, column numbers, sample rate, where the windows start, and the window sizes |
 | `IEEE/prepare_IEEE.py` | Loads CSVs and windows them; `add_labels_IEEE()` adds `class` and `file_group` after merging |
 | `common/windowing.py` | Windowing and downsampling (shared with LIAS) |
 | `common/tsfresh_features.py` | TSFresh features (shared with LIAS) |

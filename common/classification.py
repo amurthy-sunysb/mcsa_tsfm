@@ -75,7 +75,7 @@ def train_test_split_by_file(df: pd.DataFrame,
     return train_df, test_df
 
 
-# The old name, kept so the LIAS notebooks that call it keep working.
+# The old name. The notebooks here use train_test_split_by_file(), but other open branches still call this one.
 train_test_split_LIAS = train_test_split_by_file
 
 
@@ -95,7 +95,7 @@ def scale_features(train_df: pd.DataFrame,
     sets, so no information from the test set leaks into training.
 
     There is no seed here because scaling is not random. The randomness of an
-    experiment is in the split: pass a different seed to train_test_split_LIAS().
+    experiment is in the split: pass a different seed to train_test_split_by_file().
 
     Args:
         train_df (pd.DataFrame): Training windows, with a 'class' column.

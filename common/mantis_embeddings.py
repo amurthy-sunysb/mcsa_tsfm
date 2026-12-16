@@ -15,8 +15,7 @@ import pandas as pd
 import torch
 from mantis.trainer import MantisTrainer
 
-# Columns that identify a window; used to line the three phases up
-KEY_COLUMNS = ["file_name", "window_num"]
+from common.feature_merging import KEY_COLUMNS  # file_name, window_num: they line the three phases up
 
 
 def get_embeddings_in_batches(data: List[Dict[str, Any]],
@@ -41,7 +40,7 @@ def get_embeddings_in_batches(data: List[Dict[str, Any]],
     time_series_data_only = [item["data"] for item in data]
     metadata_only = [item["metadata"] for item in data]
 
-    # (n_windows, 512) -> (n_windows, 1, 512): Mantis wants (samples, channels, length)
+    # (n_windows, length) -> (n_windows, 1, length): Mantis wants (samples, channels, length)
     x = np.asarray(time_series_data_only, dtype=np.float32)[:, np.newaxis, :]
 
     # Mantis splits each window into 32 patches, so the length must be a multiple of 32

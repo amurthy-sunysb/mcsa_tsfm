@@ -4,7 +4,7 @@ time series (one row per window, samples in 'sample_*' columns). Not tied to a d
 """
 
 from tsfresh import extract_features
-from tsfresh.feature_extraction import MinimalFCParameters, ComprehensiveFCParameters
+from tsfresh.feature_extraction import MinimalFCParameters
 import pandas as pd
 
 # Features that add no information for our windows, so they are dropped after extraction.

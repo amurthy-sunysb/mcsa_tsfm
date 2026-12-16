@@ -1,6 +1,6 @@
 """
 Dataset-agnostic functions for windowing and downsampling time series
-before feature extraction, either via TSFRESH or via MOMENT, and for
+before feature extraction, either via TSFRESH or via MOMENT and Mantis, and for
 turning the windows into a DataFrame.
 """
 
@@ -51,8 +51,8 @@ def windows_to_dataframe(processed_windows: List[Dict[str, Any]]) -> pd.DataFram
 
     Args:
         processed_windows (List[Dict[str, Any]]): The windows of one phase (isa, isb or isc),
-            as returned by process_all_LIAS_files(). Each window is a dict with 'data'
-            (the downsampled samples) and 'metadata' (file_name, window_num, window_size,
+            as returned by process_all_LIAS_files() or process_all_IEEE_files(). Each window
+            is a dict with 'data' (the samples) and 'metadata' (file_name, window_num, window_size,
             overlap and signal_type).
 
     Returns:

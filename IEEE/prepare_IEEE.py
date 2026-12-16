@@ -13,8 +13,9 @@ from IEEE.IEEE_constants import (IEEE_SIGNALS_PATH, IEEE_LABELS_PATH, SAMPLE_COL
                                  STEADY_STATE_START)
 from common.windowing import create_overlapping_windows, downsample_data
 
-# Every window is averaged down to this many values, the input length MOMENT and Mantis expect.
-# A 1024-sample window is averaged in pairs (2 samples per value), a 35,840-sample one 70 at a time.
+# Every window is averaged down to this many values, unless process_single_file() gets downsample=False.
+# MOMENT cannot take more than 512. A 1024-sample window is averaged in pairs (2 samples per value),
+# a 35,840-sample one 70 at a time.
 WINDOW_VALUES = 512
 
 

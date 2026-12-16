@@ -1,7 +1,7 @@
 """
 We have all the functions needed to load the CSV files
 and prepare them for feature extraction, either via TSFRESH
-or via LIAS, and to label the windows with their motor condition.
+or via MOMENT and Mantis, and to label the windows with their motor condition.
 """
 
 import pandas as pd
@@ -73,7 +73,7 @@ def process_all_LIAS_files(window_size: int, overlap: int) -> tuple[list[dict], 
         tuple[list[dict], list[dict], list[dict]]: Three lists containing processed
         windows and metadata for 'isa', 'isb', and 'isc' signals respectively.
     """
-    # Get a list of all 'ccs*.csv' files in the data_path, excluding those with '(1)' or '(2)'
+    # Get a list of all 'ccs*.csv' files in LIAS_DATA_PATH
     file_list = [f for f in os.listdir(LIAS_DATA_PATH) if f.startswith('ccs') and f.endswith('.csv')]
     file_list.sort() # Sort the list for consistent processing order
 
@@ -169,7 +169,7 @@ def add_labels_LIAS(df: pd.DataFrame) -> pd.DataFrame:
     The 132 files listed in MOTOR_CONDITIONS_RANGES (LIAS/LIAS_constants.py) are kept; the
     other 30 are not described in the dataset's README. Two columns are added: 'class'
     (1 = healthy, 2 = one broken bar, 3 = two broken bars) and 'file_group' (condition and
-    speed, e.g. 'healthy_low'), which train_test_split_LIAS() stratifies on.
+    speed, e.g. 'healthy_low'), which train_test_split_by_file() stratifies on.
 
     Args:
         df (pd.DataFrame): One row per window, with a 'file_name' column, e.g. the table

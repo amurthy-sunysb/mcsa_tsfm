@@ -9,14 +9,17 @@ the results file yet. Restart the notebook's kernel after an edit, so it imports
 
 CONFIGS = {
     "IEEE": {
-        "runs": [("IEEE_duration_matched", 35840)],
+        "runs": [("IEEE_duration_matched", 35840),
+                 ("IEEE_duration_matched", 71680),
+                 ("IEEE_size_matched", 2048)],
         "holdouts": [None,
                      ("class", 2), ("class", 3), ("class", 4), ("class", 5),                 # 1, 2, 3, 4 broken bars
                      ("setting", "torque05"), ("setting", "torque20"), ("setting", "torque40")],   # loads
         "scalings": ("Scaled",),
     },
     "LIAS": {
-        "runs": [("LIAS", 1024)],
+        "runs": [("LIAS", 1024),
+                 ("LIAS", 2048)],
         "holdouts": [None,
                      ("class", 2), ("class", 3),                                     # 1, 2 broken bars
                      ("setting", "low"), ("setting", "med"), ("setting", "high")],   # speeds

@@ -11,6 +11,9 @@ wheels/
 
 # Data files
 *.csv
+!missing_data_experiments/results/*.csv
+!lias_seed_experiments/results/*.csv
+!ieee_seed_experiments/results/*.csv
 *.json
 *.xml
 data/*
